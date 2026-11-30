@@ -26,7 +26,7 @@ rating answers are in [PLAY_STORE_LISTING.md](PLAY_STORE_LISTING.md).
 - [x] Replace debug signing in `android/app/build.gradle.kts` with release signing (reads `android/key.properties`, gitignored, falls back to debug only when that file is absent)
 - [x] Build a production-signed Android App Bundle (`.aab`) — verified via `gradlew signingReport`, release variant now uses the `upload` key, not debug
 - [x] Verify target SDK meets current Google Play requirement (compileSdk/targetSdk 36, minSdk 24 — comfortably above Play's current minimum)
-- [x] `versionCode` is `1` (`pubspec.yaml` version `1.0.0+1`) — fine as-is for this first upload; bump it for every future release
+- [x] `versionCode` bumped per release (currently `3`, `1.0.1+2` plus a later bump) — bump again for every new upload
 - [x] App listing name, short description, full description drafted — see `PLAY_STORE_LISTING.md`
 - [x] Screenshots captured from a real signed-release install — see `store-assets/screenshots/phone/`
 - [x] App icon (512x512) ready for Play Console's Main store listing → App icon field — see `store-assets/icon/play-store-icon-512.png`
@@ -39,14 +39,14 @@ rating answers are in [PLAY_STORE_LISTING.md](PLAY_STORE_LISTING.md).
 - [x] Content rating questionnaire answers drafted — see `PLAY_STORE_LISTING.md`
 - [x] Target audience and children/families answers drafted — see `PLAY_STORE_LISTING.md`
 - [x] Ad SDK declaration confirmed: Google Mobile Ads SDK (AdMob)
-- [ ] Upload `.aab` to internal testing first
-- [ ] Test install from Play internal testing
+- [x] Upload `.aab` to internal testing first (done, see Internal-testing verification above)
+- [x] Test install from Play internal testing (done, genuine Play install)
 - [ ] Move to closed/open testing or production after validation
 
 ## Current Blockers
 
+- **Production access application rejected (2026-11-25 review):** Google requires the closed test to run with 12+ testers opted in continuously for 14 days. As of the review, 12 testers were opted in but only for 4 continuous days. Must wait until the 12 testers have been continuously opted in for 14 days (no drops below 12) before reapplying. Do not change app/listing content — this is a testing-duration requirement, not a content issue. Full tracker, tester message, feedback log and application answers: [PLAY_PRODUCTION_ACCESS_GUIDE.md](PLAY_PRODUCTION_ACCESS_GUIDE.md). Watch for any tester opting out, which likely resets the continuous-day counter.
 - Play Console developer account is now approved (confirmed 2026-11-04).
-- Feature graphic still needs to be produced (4 phone screenshots already captured — see `store-assets/screenshots/phone/`).
 - Developer-account-level fields (legal name/address, contact info, payment methods, package name registration under Android Developer Verification) still need to be confirmed/completed by you directly in Play Console — see "Play Console Requirements compliance" below.
 - No Play Console service account / Fastlane / Play upload automation is configured in the repo — the actual upload to Play Console has to be done by you through the console UI; I can't upload on your behalf.
 
