@@ -1,24 +1,67 @@
 {
   "parameters": {
     "show_banner_ads": {
-      "defaultValue": { "value": "false" },
+      "defaultValue": {
+        "value": "false"
+      },
       "description": "Enable the bottom banner ad. Turn on once install volume justifies it.",
       "valueType": "BOOLEAN"
     },
     "show_interstitial_ads": {
-      "defaultValue": { "value": "false" },
+      "defaultValue": {
+        "value": "false"
+      },
       "description": "Enable the full-screen interstitial shown after export. Keep off until install base is established.",
       "valueType": "BOOLEAN"
     },
     "show_native_ads": {
-      "defaultValue": { "value": "false" },
+      "defaultValue": {
+        "value": "false"
+      },
       "description": "Enable native ads on tool screens and the saved-files list.",
       "valueType": "BOOLEAN"
     },
     "show_app_open_ads": {
-      "defaultValue": { "value": "false" },
+      "defaultValue": {
+        "value": "false"
+      },
       "description": "Enable the app-open ad shown when returning to the app from background.",
       "valueType": "BOOLEAN"
+    },
+    "android_banner_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-2679914640959698/1597673491"
+      },
+      "description": "Android banner ad unit ID override. Must match ca-app-pub-<16 digits>/<10 digits>; otherwise the built-in ID is used.",
+      "valueType": "STRING"
+    },
+    "android_interstitial_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-2679914640959698/1175660808"
+      },
+      "description": "Android interstitial ad unit ID override. Must match ca-app-pub-<16 digits>/<10 digits>; otherwise the built-in ID is used.",
+      "valueType": "STRING"
+    },
+    "android_tool_native_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-2679914640959698/9792517420"
+      },
+      "description": "Android native ad unit ID for tool screens. Must match ca-app-pub-<16 digits>/<10 digits>; otherwise the built-in ID is used.",
+      "valueType": "STRING"
+    },
+    "android_saved_native_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-2679914640959698/5344191864"
+      },
+      "description": "Android native ad unit ID for the saved-files list. Must match ca-app-pub-<16 digits>/<10 digits>; otherwise the built-in ID is used.",
+      "valueType": "STRING"
+    },
+    "android_app_open_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-2679914640959698/3822005444"
+      },
+      "description": "Android app-open ad unit ID override. Must match ca-app-pub-<16 digits>/<10 digits>; otherwise the built-in ID is used.",
+      "valueType": "STRING"
     }
   },
   "parameterGroups": {},
