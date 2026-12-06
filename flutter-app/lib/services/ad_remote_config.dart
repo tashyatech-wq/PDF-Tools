@@ -13,6 +13,26 @@ class AdRemoteConfig {
   static const _keyNative = 'show_native_ads';
   static const _keyAppOpen = 'show_app_open_ads';
 
+  // Optional ad unit ID overrides (Android). A value is used only if it looks
+  // like a real AdMob unit ID; otherwise the ID compiled into the app is used.
+  static const keyAndroidBannerUnit = 'android_banner_unit_id';
+  static const keyAndroidInterstitialUnit = 'android_interstitial_unit_id';
+  static const keyAndroidToolNativeUnit = 'android_tool_native_unit_id';
+  static const keyAndroidSavedNativeUnit = 'android_saved_native_unit_id';
+  static const keyAndroidAppOpenUnit = 'android_app_open_unit_id';
+  static const _unitKeys = [
+    keyAndroidBannerUnit,
+    keyAndroidInterstitialUnit,
+    keyAndroidToolNativeUnit,
+    keyAndroidSavedNativeUnit,
+    keyAndroidAppOpenUnit,
+  ];
+  static final _unitIdPattern = RegExp(r'^ca-app-pub-\d{16}/\d{10}$');
+  static final Map<String, String> _unitIds = {};
+
+  /// The remote override for [key], or null to use the compiled-in ID.
+  static String? unitIdOverride(String key) => _unitIds[key];
+
   static bool _bannerAds = false;
   static bool _interstitialAds = false;
   static bool _nativeAds = false;
@@ -46,6 +66,10 @@ class AdRemoteConfig {
       _interstitialAds = remoteConfig.getBool(_keyInterstitial);
       _nativeAds = remoteConfig.getBool(_keyNative);
       _appOpenAds = remoteConfig.getBool(_keyAppOpen);
+      for (final key in _unitKeys) {
+        final value = remoteConfig.getString(key).trim();
+        if (_unitIdPattern.hasMatch(value)) _unitIds[key] = value;
+      }
     } catch (_) {
       // Keep the all-off defaults.
     }

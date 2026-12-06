@@ -1,63 +1,50 @@
 import 'package:flutter/foundation.dart';
 
+import 'ad_remote_config.dart';
+
 class AdMobConfig {
   const AdMobConfig._();
 
-  static const androidAppId = 'ca-app-pub-7630945652842088~9358322053';
-  static const iosAppId = 'ca-app-pub-7630945652842088~3050119918';
+  static const androidAppId = 'ca-app-pub-2679914640959698~7190404810';
 
   static const _androidProductionBannerAdUnitId =
-      'ca-app-pub-7630945652842088/7555827787';
+      'ca-app-pub-2679914640959698/1597673491';
   static const _androidTestBannerAdUnitId =
       'ca-app-pub-3940256099942544/6300978111';
-  static const _iosProductionBannerAdUnitId =
-      'ca-app-pub-7630945652842088/4220178460';
-  static const _iosTestBannerAdUnitId =
-      'ca-app-pub-3940256099942544/2435281174';
   static const _androidProductionInterstitialAdUnitId =
-      'ca-app-pub-7630945652842088/8930946641';
+      'ca-app-pub-2679914640959698/1175660808';
   static const _androidTestInterstitialAdUnitId =
       'ca-app-pub-3940256099942544/1033173712';
   static const _androidProductionToolNativeAdUnitId =
-      'ca-app-pub-7630945652842088/4269821911';
+      'ca-app-pub-2679914640959698/9792517420';
   static const _androidProductionSavedFilesNativeAdUnitId =
-      'ca-app-pub-7630945652842088/1643658572';
+      'ca-app-pub-2679914640959698/5344191864';
   static const _androidTestNativeAdUnitId =
       'ca-app-pub-3940256099942544/2247696110';
   static const _androidProductionAppOpenAdUnitId =
-      'ca-app-pub-7630945652842088/4443092638';
+      'ca-app-pub-2679914640959698/3822005444';
   static const _androidTestAppOpenAdUnitId =
       'ca-app-pub-3940256099942544/9257395921';
-  static const _iosProductionInterstitialAdUnitId =
-      'ca-app-pub-7630945652842088/5017807700';
-  static const _iosTestInterstitialAdUnitId =
-      'ca-app-pub-3940256099942544/4411468910';
-  static const _iosProductionToolNativeAdUnitId =
-      'ca-app-pub-7630945652842088/6213458972';
-  static const _iosProductionSavedFilesNativeAdUnitId =
-      'ca-app-pub-7630945652842088/8592210304';
-  static const _iosTestNativeAdUnitId =
-      'ca-app-pub-3940256099942544/3986624511';
-  static const _iosProductionAppOpenAdUnitId =
-      'ca-app-pub-7630945652842088/2834497492';
-  static const _iosTestAppOpenAdUnitId =
-      'ca-app-pub-3940256099942544/5575463023';
+
+  /// Remote Config override if set and valid, else the compiled-in ID.
+  static String _remoteOr(String key, String fallback) =>
+      AdRemoteConfig.unitIdOverride(key) ?? fallback;
+
   static bool get isSupportedPlatform {
     if (kIsWeb) return false;
-    return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
+    // Android only for now. Add iOS app/unit IDs here and re-enable iOS
+    // when the iOS app is created in AdMob.
+    return defaultTargetPlatform == TargetPlatform.android;
   }
 
   static String? get bannerAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return kReleaseMode
-          ? _androidProductionBannerAdUnitId
+          ? _remoteOr(
+              AdRemoteConfig.keyAndroidBannerUnit,
+              _androidProductionBannerAdUnitId,
+            )
           : _androidTestBannerAdUnitId;
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kReleaseMode
-          ? _iosProductionBannerAdUnitId
-          : _iosTestBannerAdUnitId;
     }
     return null;
   }
@@ -65,13 +52,11 @@ class AdMobConfig {
   static String? get interstitialAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return kReleaseMode
-          ? _androidProductionInterstitialAdUnitId
+          ? _remoteOr(
+              AdRemoteConfig.keyAndroidInterstitialUnit,
+              _androidProductionInterstitialAdUnitId,
+            )
           : _androidTestInterstitialAdUnitId;
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kReleaseMode
-          ? _iosProductionInterstitialAdUnitId
-          : _iosTestInterstitialAdUnitId;
     }
     return null;
   }
@@ -79,13 +64,11 @@ class AdMobConfig {
   static String? get toolNativeAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return kReleaseMode
-          ? _androidProductionToolNativeAdUnitId
+          ? _remoteOr(
+              AdRemoteConfig.keyAndroidToolNativeUnit,
+              _androidProductionToolNativeAdUnitId,
+            )
           : _androidTestNativeAdUnitId;
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kReleaseMode
-          ? _iosProductionToolNativeAdUnitId
-          : _iosTestNativeAdUnitId;
     }
     return null;
   }
@@ -93,13 +76,11 @@ class AdMobConfig {
   static String? get savedFilesNativeAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return kReleaseMode
-          ? _androidProductionSavedFilesNativeAdUnitId
+          ? _remoteOr(
+              AdRemoteConfig.keyAndroidSavedNativeUnit,
+              _androidProductionSavedFilesNativeAdUnitId,
+            )
           : _androidTestNativeAdUnitId;
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kReleaseMode
-          ? _iosProductionSavedFilesNativeAdUnitId
-          : _iosTestNativeAdUnitId;
     }
     return null;
   }
@@ -107,13 +88,11 @@ class AdMobConfig {
   static String? get appOpenAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return kReleaseMode
-          ? _androidProductionAppOpenAdUnitId
+          ? _remoteOr(
+              AdRemoteConfig.keyAndroidAppOpenUnit,
+              _androidProductionAppOpenAdUnitId,
+            )
           : _androidTestAppOpenAdUnitId;
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kReleaseMode
-          ? _iosProductionAppOpenAdUnitId
-          : _iosTestAppOpenAdUnitId;
     }
     return null;
   }
