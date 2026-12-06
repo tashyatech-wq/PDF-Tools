@@ -5,6 +5,24 @@ Source: https://support.google.com/googleplay/android-developer/answer/14151465
 
 Items marked **[Console]** can only be done or confirmed in Play Console.
 
+## 0. Rejection history
+
+- **2026-11-25:** rejected, 4 of 14 continuous days.
+- **2026-12-06 (second rejection):** "More testing required". Possible reasons
+  Google gave: testers were not engaged with the app, and best practices were
+  not followed (gather user feedback and act on it through app updates).
+  Google's instruction: **test with closed testing for an additional 14 days
+  with real testers** before applying again.
+  - Restart the 14-day plan from the day engagement actually begins. Earliest
+    reapply: **start date + 14 days** (if started 2026-12-07, then 2026-12-21).
+  - Passing the tester count is not enough. Google judges engagement and
+    whether you shipped updates in response to feedback.
+  - Plan: (1) recruit real testers and keep 15-20 opted in; (2) get each to use
+    every feature on several different days; (3) collect feedback in the log
+    below; (4) ship at least one update (versionCode 4+) that fixes or improves
+    something testers reported, and note it in the log; (5) only then reapply
+    with specific, true answers in Parts 1 and 3.
+
 ## 1. Core requirement: 12 testers, 14 continuous days
 
 - [ ] **[Console]** Record the date the 12th tester opted in: `____`.
