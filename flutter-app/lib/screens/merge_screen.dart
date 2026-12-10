@@ -163,6 +163,14 @@ class _MergeScreenState extends State<MergeScreen> {
     }
   }
 
+  Widget _tileButton(IconData icon, VoidCallback? onPressed) => IconButton(
+    icon: Icon(icon, size: 18),
+    onPressed: onPressed,
+    visualDensity: VisualDensity.compact,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+  );
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -173,7 +181,7 @@ class _MergeScreenState extends State<MergeScreen> {
           PickFileTile(
             icon: Icons.content_copy_rounded,
             label: 'Add PDFs',
-            sublabel: 'PDF only',
+            sublabel: 'Select several PDFs at once',
             onTap: _addFiles,
           ),
           const SizedBox(height: 8),
@@ -186,11 +194,12 @@ class _MergeScreenState extends State<MergeScreen> {
             const InfoCard(
               title: 'How merging works',
               body:
-                  '\n1. Tap Add PDFs and pick two or more files. You can add '
-                  'more in several rounds, or choose from Saved Files.\n'
-                  '2. Check the numbers. Files merge top to bottom. Long-press '
-                  'and drag, use the arrows, or tap Sort A–Z to change the '
-                  'order.\n'
+                  '\n1. Tap Add PDFs and select several files at once: in the '
+                  'file picker, tap and hold one file, then tap the others. '
+                  'You can add more later, or choose from Saved Files.\n'
+                  '2. Check the numbers. Files merge top to bottom. Press and '
+                  'hold a file, then drag it, or use the arrows. Sort A–Z '
+                  'orders them by name.\n'
                   '3. Tap Merge files, then name and save your PDF.\n\n'
                   'Tip: files picked from your phone are sorted by name, so '
                   'naming them 1, 2, 3 gives the order you want. Files chosen '
@@ -217,8 +226,7 @@ class _MergeScreenState extends State<MergeScreen> {
               ],
             ),
             Text(
-              'Merged top to bottom. Long-press and drag, or use the arrows, '
-              'to change the order.',
+              'Merged top to bottom. Press and hold a file to drag it, or use the arrows.',
               style: TextStyle(
                 fontSize: 12.5,
                 color: Theme.of(context).hintColor,
@@ -249,22 +257,32 @@ class _MergeScreenState extends State<MergeScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(formatBytes(_files[i].size)),
+                      contentPadding: const EdgeInsets.only(left: 12, right: 4),
+                      minLeadingWidth: 28,
+                      horizontalTitleGap: 10,
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_upward, size: 18),
-                            onPressed: i == 0 ? null : () => _move(i, -1),
+                          // Quick drag: grab the handle. Long-pressing
+                          // anywhere on the tile drags it too.
+                          ReorderableDragStartListener(
+                            index: i,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Icon(Icons.drag_handle_rounded, size: 22),
+                            ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.arrow_downward, size: 18),
-                            onPressed: i == _files.length - 1
-                                ? null
-                                : () => _move(i, 1),
+                          _tileButton(
+                            Icons.arrow_upward,
+                            i == 0 ? null : () => _move(i, -1),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () => setState(() {
+                          _tileButton(
+                            Icons.arrow_downward,
+                            i == _files.length - 1 ? null : () => _move(i, 1),
+                          ),
+                          _tileButton(
+                            Icons.close,
+                            () => setState(() {
                               _files.removeAt(i);
                               _notice = null;
                             }),
