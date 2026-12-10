@@ -18,7 +18,20 @@ class _AdMobBannerState extends State<AdMobBanner> {
   @override
   void initState() {
     super.initState();
-    if (!AdRemoteConfig.bannerAdsEnabled) return;
+    if (AdRemoteConfig.adsReady.value) {
+      _load();
+    } else {
+      AdRemoteConfig.adsReady.addListener(_onAdsReady);
+    }
+  }
+
+  void _onAdsReady() {
+    AdRemoteConfig.adsReady.removeListener(_onAdsReady);
+    if (mounted) _load();
+  }
+
+  void _load() {
+    if (_bannerAd != null || !AdRemoteConfig.bannerAdsEnabled) return;
     final adUnitId = AdMobConfig.bannerAdUnitId;
     if (adUnitId == null) return;
 
@@ -45,6 +58,7 @@ class _AdMobBannerState extends State<AdMobBanner> {
 
   @override
   void dispose() {
+    AdRemoteConfig.adsReady.removeListener(_onAdsReady);
     _bannerAd?.dispose();
     super.dispose();
   }

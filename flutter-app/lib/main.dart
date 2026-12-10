@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,22 +14,40 @@ import 'services/interstitial_ad_service.dart';
 import 'theme.dart';
 import 'widgets/force_update_gate.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+  );
+  // Show the first frame right away. Firebase, Remote Config and the ads SDK
+  // can take seconds (network), so they start in the background instead of
+  // blocking the splash screen.
+  runApp(const PdfToolkitApp());
+  unawaited(_initServices());
+}
+
+Future<void> _initServices() async {
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     await AdRemoteConfig.init();
   } catch (_) {
     // Firebase unreachable (no network, misconfigured project) -- every ad
     // placement stays off via AdRemoteConfig's defaults.
   }
-  if (AdMobConfig.isSupportedPlatform) {
-    await MobileAds.instance.initialize();
-    AppOpenAdService.instance.start();
-    InterstitialAdService.instance.load();
+  try {
+    if (AdMobConfig.isSupportedPlatform) {
+      await MobileAds.instance.initialize();
+      AppOpenAdService.instance.start();
+      InterstitialAdService.instance.load();
+    }
+  } catch (_) {
+    // Ads are optional; never let them affect the app.
+  } finally {
+    // Ad widgets built before this point wait for it, then load.
+    AdRemoteConfig.adsReady.value = true;
   }
-  runApp(const PdfToolkitApp());
 }
 
 class PdfToolkitApp extends StatelessWidget {

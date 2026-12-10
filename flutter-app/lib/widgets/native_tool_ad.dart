@@ -51,9 +51,23 @@ class _NativeTemplateAdState extends State<_NativeTemplateAd> {
   DateTime? _lastFailedAt;
 
   @override
+  void initState() {
+    super.initState();
+    AdRemoteConfig.adsReady.addListener(_onAdsReady);
+  }
+
+  void _onAdsReady() {
+    if (mounted) _maybeLoad();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_nativeAd != null) return;
+    _maybeLoad();
+  }
+
+  void _maybeLoad() {
+    if (!AdRemoteConfig.adsReady.value || _nativeAd != null) return;
 
     final lastFailedAt = _lastFailedAt;
     if (lastFailedAt != null &&
@@ -115,6 +129,7 @@ class _NativeTemplateAdState extends State<_NativeTemplateAd> {
 
   @override
   void dispose() {
+    AdRemoteConfig.adsReady.removeListener(_onAdsReady);
     _nativeAd?.dispose();
     super.dispose();
   }

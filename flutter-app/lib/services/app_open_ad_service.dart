@@ -31,6 +31,10 @@ class AppOpenAdService with WidgetsBindingObserver {
   void clearSuppression() => _suppressed = false;
 
   void start() {
+    debugPrint(
+      '[AppOpenAd] start: flag=${AdRemoteConfig.appOpenAdsEnabled} '
+      'started=$_started',
+    );
     if (_started ||
         !AdMobConfig.isSupportedPlatform ||
         !AdRemoteConfig.appOpenAdsEnabled) {
@@ -47,16 +51,22 @@ class AppOpenAdService with WidgetsBindingObserver {
     if (adUnitId == null || _isLoading || _ad != null) return;
 
     _isLoading = true;
+    debugPrint('[AppOpenAd] loading $adUnitId');
     AppOpenAd.load(
       adUnitId: adUnitId,
       request: const AdRequest(),
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
+          debugPrint('[AppOpenAd] loaded');
           _ad = ad;
           _loadedAt = DateTime.now();
           _isLoading = false;
         },
         onAdFailedToLoad: (error) {
+          debugPrint(
+            '[AppOpenAd] failed to load: code=${error.code} '
+            '${error.message}',
+          );
           _ad = null;
           _loadedAt = null;
           _isLoading = false;
@@ -66,6 +76,10 @@ class AppOpenAdService with WidgetsBindingObserver {
   }
 
   void showIfAvailable() {
+    debugPrint(
+      '[AppOpenAd] resume: flag=${AdRemoteConfig.appOpenAdsEnabled} '
+      'adReady=${_ad != null}',
+    );
     if (!AdRemoteConfig.appOpenAdsEnabled) return;
     final ad = _ad;
     if (_isShowing || ad == null) {

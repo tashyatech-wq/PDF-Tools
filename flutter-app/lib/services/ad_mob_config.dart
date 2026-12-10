@@ -30,6 +30,10 @@ class AdMobConfig {
   static String _remoteOr(String key, String fallback) =>
       AdRemoteConfig.unitIdOverride(key) ?? fallback;
 
+  /// Real ad units only in release builds AND once Remote Config's
+  /// `use_test_ads` has been switched off; otherwise Google's test units.
+  static bool get _useProduction => kReleaseMode && !AdRemoteConfig.useTestAds;
+
   static bool get isSupportedPlatform {
     if (kIsWeb) return false;
     // Android only for now. Add iOS app/unit IDs here and re-enable iOS
@@ -39,7 +43,7 @@ class AdMobConfig {
 
   static String? get bannerAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kReleaseMode
+      return _useProduction
           ? _remoteOr(
               AdRemoteConfig.keyAndroidBannerUnit,
               _androidProductionBannerAdUnitId,
@@ -51,7 +55,7 @@ class AdMobConfig {
 
   static String? get interstitialAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kReleaseMode
+      return _useProduction
           ? _remoteOr(
               AdRemoteConfig.keyAndroidInterstitialUnit,
               _androidProductionInterstitialAdUnitId,
@@ -63,7 +67,7 @@ class AdMobConfig {
 
   static String? get toolNativeAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kReleaseMode
+      return _useProduction
           ? _remoteOr(
               AdRemoteConfig.keyAndroidToolNativeUnit,
               _androidProductionToolNativeAdUnitId,
@@ -75,7 +79,7 @@ class AdMobConfig {
 
   static String? get savedFilesNativeAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kReleaseMode
+      return _useProduction
           ? _remoteOr(
               AdRemoteConfig.keyAndroidSavedNativeUnit,
               _androidProductionSavedFilesNativeAdUnitId,
@@ -87,7 +91,7 @@ class AdMobConfig {
 
   static String? get appOpenAdUnitId {
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kReleaseMode
+      return _useProduction
           ? _remoteOr(
               AdRemoteConfig.keyAndroidAppOpenUnit,
               _androidProductionAppOpenAdUnitId,
