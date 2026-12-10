@@ -134,6 +134,16 @@ class _UnlockScreenState extends State<UnlockScreen> {
             icon: const Icon(Icons.folder_rounded, size: 18),
             label: const Text('Choose from Saved Files'),
           ),
+          if (_bytes == null)
+            const InfoCard(
+              title: 'How unlocking works',
+              body:
+                  '\n1. Choose the password-protected PDF.\n'
+                  '2. Type its current password. This removes a password you '
+                  'already know. It cannot guess or recover a forgotten one.\n'
+                  '3. Tap Remove password, then name and save the unlocked '
+                  'copy. Your original file is not changed.',
+            ),
           if (_bytes != null) ...[
             const SizedBox(height: 18),
             TextField(

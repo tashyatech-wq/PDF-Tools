@@ -163,6 +163,18 @@ class _SplitScreenState extends State<SplitScreen> {
             icon: const Icon(Icons.folder_rounded, size: 18),
             label: const Text('Choose from Saved Files'),
           ),
+          if (_bytes == null)
+            const InfoCard(
+              title: 'How splitting works',
+              body:
+                  '\n1. Choose a PDF.\n'
+                  '2. Page range: enter the first and last page to pull out '
+                  'those pages as one new PDF. Every page: saves each page '
+                  'as its own PDF.\n'
+                  '3. Tap the button. A page range asks you to name and save '
+                  'the file. Every page puts all the pages in the Saved tab, '
+                  'where you can share them.',
+            ),
           if (_bytes != null) ...[
             const SizedBox(height: 18),
             SegmentedButton<_SplitMode>(

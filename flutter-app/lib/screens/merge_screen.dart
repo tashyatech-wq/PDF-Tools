@@ -182,6 +182,20 @@ class _MergeScreenState extends State<MergeScreen> {
             icon: const Icon(Icons.folder_rounded, size: 18),
             label: const Text('Choose from Saved Files'),
           ),
+          if (_files.isEmpty)
+            const InfoCard(
+              title: 'How merging works',
+              body:
+                  '\n1. Tap Add PDFs and pick two or more files. You can add '
+                  'more in several rounds, or choose from Saved Files.\n'
+                  '2. Check the numbers. Files merge top to bottom. Long-press '
+                  'and drag, use the arrows, or tap Sort A–Z to change the '
+                  'order.\n'
+                  '3. Tap Merge files, then name and save your PDF.\n\n'
+                  'Tip: files picked from your phone are sorted by name, so '
+                  'naming them 1, 2, 3 gives the order you want. Files chosen '
+                  'from Saved Files keep the order you tap them.',
+            ),
           if (_files.isNotEmpty) ...[
             const SizedBox(height: 10),
             Row(

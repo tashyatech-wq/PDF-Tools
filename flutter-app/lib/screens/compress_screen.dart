@@ -141,6 +141,20 @@ class _CompressScreenState extends State<CompressScreen> {
             icon: const Icon(Icons.folder_rounded, size: 18),
             label: const Text('Choose from Saved Files'),
           ),
+          if (_bytes == null)
+            const InfoCard(
+              title: 'How compressing works',
+              body:
+                  '\n1. Choose a PDF.\n'
+                  '2. Pick a level. High cleans the file without losing '
+                  'quality. Best is the everyday choice: it rebuilds the file '
+                  'and compresses images. Extreme gives the smallest file but '
+                  'makes a scanned-style copy, so text looks softer and can '
+                  'no longer be selected.\n'
+                  '3. Tap Compress, then name and save your PDF.\n\n'
+                  'Tip: start with Best, and use Extreme only if the file is '
+                  'still too big.',
+            ),
           if (_bytes != null) ...[
             const SizedBox(height: 18),
             SegmentedButton<PdfCompressionMode>(
