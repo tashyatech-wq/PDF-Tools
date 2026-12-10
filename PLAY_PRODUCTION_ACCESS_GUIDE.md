@@ -23,6 +23,21 @@ Items marked **[Console]** can only be done or confirmed in Play Console.
     something testers reported, and note it in the log; (5) only then reapply
     with specific, true answers in Parts 1 and 3.
 
+### Plan from 2026-12-10 (version 1.0.7, versionCode 10)
+
+- Build to upload to the closed track: 1.0.7+10 (`app-release.aab`).
+- Testers: a paid tester service (Testers Community) is being used. Its setup
+  step says to add the Google Group `testers-community@googlegroups.com` under
+  Closed testing -> Testers -> **Google Groups** (not Email lists), select all
+  countries, send changes for review and publish.
+- The service only counts if testers really use the app. Ask them to try every
+  tool on different days and send feedback; log it in the table in section 2.
+  Do not pay for reviews or ratings.
+- Earliest reapply: 14 full days after the testers are opted in and active
+  (about 2026-12-24 if they start on 2026-12-10), then a review of about a week.
+- Keep ads off for launch: all four `show_*` Remote Config flags `false`
+  until AdMob approves the new account; then set `use_test_ads` to `false`.
+
 ## 1. Core requirement: 12 testers, 14 continuous days
 
 - [ ] **[Console]** Record the date the 12th tester opted in: `____`.
