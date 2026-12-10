@@ -178,7 +178,11 @@ class _CompressScreenState extends State<CompressScreen> {
               selected: {_mode},
               onSelectionChanged: _working
                   ? null
-                  : (selection) => setState(() => _mode = selection.first),
+                  : (selection) => setState(() {
+                      _mode = selection.first;
+                      _successMessage = null;
+                      _error = null;
+                    }),
             ),
             const SizedBox(height: 10),
             Text(

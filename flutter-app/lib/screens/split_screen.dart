@@ -189,7 +189,11 @@ class _SplitScreenState extends State<SplitScreen> {
                 ),
               ],
               selected: {_mode},
-              onSelectionChanged: (s) => setState(() => _mode = s.first),
+              onSelectionChanged: (s) => setState(() {
+                _mode = s.first;
+                _successMessage = null;
+                _error = null;
+              }),
             ),
             if (_mode == _SplitMode.range) ...[
               const SizedBox(height: 14),

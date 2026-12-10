@@ -354,12 +354,14 @@ class _ScanScreenState extends State<ScanScreen> {
                 '   • Manual capture: tap the round button to take the '
                 'photo yourself.\n'
                 '   You can switch between the two on the camera screen.\n'
-                '2. Need more pages? Tap “Add page” and scan the next one.\n'
+                '2. Need more pages? Tap the small page-with-plus (+) button '
+                'above Next and scan another.\n'
                 '3. When all pages are done, tap “Next”. You’ll then name '
                 'and save your PDF.\n\n'
                 'For a sharp scan: lay the page flat on a dark surface, use '
                 'bright even light, and fill the frame. For faded or light '
-                'print, pick the Color filter on the review screen.',
+                'print, turn off Enhance or try a different filter on the '
+                'review screen.',
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
@@ -381,7 +383,7 @@ class _ScanScreenState extends State<ScanScreen> {
             SuccessCard(
               message: _pendingScan!.pageCount == null
                   ? 'Scan complete — opening save…'
-                  : 'Scan complete — ${_pendingScan!.pageCount} pages. Opening save…',
+                  : 'Scan complete — ${_pendingScan!.pageCount} ${_pendingScan!.pageCount == 1 ? 'page' : 'pages'}. Opening save…',
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -407,7 +409,7 @@ class _ScanScreenState extends State<ScanScreen> {
           if (saved != null) ...[
             SuccessCard(
               message:
-                  'Saved ${saved.name} (${formatBytes(saved.size)})${pageCount == null ? '' : ' • $pageCount pages'} in Saved.',
+                  'Saved ${saved.name} (${formatBytes(saved.size)})${pageCount == null ? '' : ' • $pageCount ${pageCount == 1 ? 'page' : 'pages'}'} in Saved.',
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
