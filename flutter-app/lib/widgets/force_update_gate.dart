@@ -27,8 +27,11 @@ class _ForceUpdateGateState extends State<ForceUpdateGate> {
     return FutureBuilder<ForceUpdateDecision>(
       future: _decision,
       builder: (context, snapshot) {
+        // Don't hold the app (and its splash screen) hostage to the network
+        // check: show the app now and only swap in the update screen if the
+        // check later says an update is required.
         if (snapshot.connectionState != ConnectionState.done) {
-          return const _CheckingUpdateScreen();
+          return widget.child;
         }
 
         final decision = snapshot.data;
@@ -38,40 +41,6 @@ class _ForceUpdateGateState extends State<ForceUpdateGate> {
 
         return widget.child;
       },
-    );
-  }
-}
-
-class _CheckingUpdateScreen extends StatelessWidget {
-  const _CheckingUpdateScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/icons/app-icon-128.png',
-                width: 74,
-                height: 74,
-              ),
-            ),
-            const SizedBox(height: 22),
-            const SizedBox(
-              width: 128,
-              child: LinearProgressIndicator(
-                minHeight: 5,
-                borderRadius: BorderRadius.all(Radius.circular(999)),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
