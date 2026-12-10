@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
@@ -81,16 +82,16 @@ class _ScanScreenState extends State<ScanScreen> {
         return;
       }
 
-      // Scanning done — hand control back to the user instead of
-      // immediately pushing the save dialog ourselves. Programmatically
-      // opening a new route the instant an external activity (the scanner)
-      // closes races that activity's own teardown and corrupts the widget
-      // tree; a dialog opened from a genuine, separately-timed button tap
-      // never hits that race, because by then everything has settled.
+      // Scanning done. Opening the save prompt the instant the external
+      // scanner activity closes races that activity's own teardown and
+      // corrupts the widget tree, so show the result first and start the
+      // save only once the app is back in the foreground and has settled
+      // (see _autoSaveWhenSettled). The "Save PDF" button stays as a fallback.
       setState(() {
         _pendingScan = scan;
         _working = false;
       });
+      unawaited(_autoSaveWhenSettled(scan));
     } on CunningDocumentScannerException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -110,6 +111,21 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  /// Takes the user straight to the save/name prompt after a scan instead of
+  /// making them tap "Save PDF" first. Waits for the scanner activity to be
+  /// fully gone (app resumed) plus a short settle delay before opening it.
+  Future<void> _autoSaveWhenSettled(_ScanResult scan) async {
+    for (var i = 0; i < 30; i++) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted || _working || !identical(_pendingScan, scan)) return;
+    await _saveScan();
+  }
+
   Future<void> _saveScan() async {
     final scan = _pendingScan;
     if (scan == null || _working) return;
@@ -122,11 +138,20 @@ class _ScanScreenState extends State<ScanScreen> {
     // whatever name the user chooses there over to this app's own Saved
     // tab entry, so the two copies don't end up confusingly named
     // differently.
-    final saved = await runBusy<SavedPdfFile>(
-      context,
-      message: 'Saving…',
-      action: (_) => saveAndExport(scan.bytes, 'scan-${_timestamp()}.pdf'),
-    );
+    // The system Save As dialog is another activity, so returning from it
+    // would otherwise look like coming back to the app and fire an
+    // app-open ad right over the result.
+    AppOpenAdService.instance.suppressNextResume();
+    final SavedPdfFile saved;
+    try {
+      saved = await runBusy<SavedPdfFile>(
+        context,
+        message: 'Saving…',
+        action: (_) => saveAndExport(scan.bytes, 'scan-${_timestamp()}.pdf'),
+      );
+    } finally {
+      AppOpenAdService.instance.clearSuppression();
+    }
     await _cleanScannerCache();
     if (!mounted) return;
 
@@ -191,6 +216,10 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<_ScanResult?> _scanWithAndroidFallback() async {
     try {
       return await _scanWithAndroidMlKit();
+    } on FileSystemException {
+      // The scan itself worked; a file problem afterwards must not reopen a
+      // second scanner (that double launch crashed the app).
+      rethrow;
     } catch (e) {
       // The real failure reason from Play Services is otherwise never seen:
       // both this call and the cunning_document_scanner fallback it leads to
@@ -203,6 +232,8 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<_ScanResult?> _scanWithAndroidMlKit() async {
     final scanner = mlkit.DocumentScanner(
       options: mlkit.DocumentScannerOptions(
+        // Same formats as the original release; the JPEG copy isn't used but
+        // is kept so the scanner behaves exactly as it did before.
         documentFormats: const {
           mlkit.DocumentFormat.jpeg,
           mlkit.DocumentFormat.pdf,
@@ -215,32 +246,21 @@ class _ScanScreenState extends State<ScanScreen> {
 
     try {
       final result = await scanner.scanDocument();
+
       final pdf = result.pdf;
       if (pdf != null && pdf.uri.isNotEmpty) {
         final bytes = await File(pdf.uri).readAsBytes();
         if (bytes.isNotEmpty) {
+          debugPrint('[Scan] scanner PDF, ${bytes.length} B');
           return _ScanResult(
             Uint8List.fromList(bytes),
             pageCount: pdf.pageCount,
           );
         }
       }
-
-      final imagePaths = result.images ?? const <String>[];
-      final images = <Uint8List>[];
-      for (final path in imagePaths) {
-        final bytes = await File(path).readAsBytes();
-        if (bytes.isNotEmpty) {
-          images.add(Uint8List.fromList(bytes));
-        }
-      }
-      if (images.isEmpty) {
-        throw const CunningDocumentScannerException(
-          'The scanner returned no pages.',
-        );
-      }
-      final bytes = await PdfService.imagesToPdf(images);
-      return _ScanResult(bytes, pageCount: images.length);
+      throw const CunningDocumentScannerException(
+        'The scanner returned no pages.',
+      );
     } on PlatformException catch (e) {
       // The native side reports a plain user cancel as an error ("Operation
       // cancelled") rather than an empty result, which would otherwise be
@@ -326,8 +346,20 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
           const NativeToolAd(),
           const InfoCard(
-            title: 'Scan to PDF',
-            body: 'Detect pages, review the scan, then save one PDF.',
+            title: 'How scanning works',
+            body:
+                '\n1. Tap Start scan and point the camera at the page.\n'
+                '   • Auto capture: hold still and the photo is taken '
+                'for you.\n'
+                '   • Manual capture: tap the round button to take the '
+                'photo yourself.\n'
+                '   You can switch between the two on the camera screen.\n'
+                '2. Need more pages? Tap “Add page” and scan the next one.\n'
+                '3. When all pages are done, tap “Next”. You’ll then name '
+                'and save your PDF.\n\n'
+                'For a sharp scan: lay the page flat on a dark surface, use '
+                'bright even light, and fill the frame. For faded or light '
+                'print, pick the Color filter on the review screen.',
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
@@ -348,8 +380,8 @@ class _ScanScreenState extends State<ScanScreen> {
             const SizedBox(height: 12),
             SuccessCard(
               message: _pendingScan!.pageCount == null
-                  ? 'Scan complete — ready to save.'
-                  : 'Scan complete — ${_pendingScan!.pageCount} pages. Ready to save.',
+                  ? 'Scan complete — opening save…'
+                  : 'Scan complete — ${_pendingScan!.pageCount} pages. Opening save…',
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

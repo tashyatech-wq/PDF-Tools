@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size, instantiateImageCodec;
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, debugPrint;
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
@@ -125,7 +125,17 @@ class PdfService {
 
     try {
       for (final imageBytes in images) {
-        final size = await _imageSize(imageBytes);
+        final pixels = await _imageSize(imageBytes);
+        debugPrint(
+          '[Scan] page ${pixels.width.toInt()}x${pixels.height.toInt()} px, '
+          '${imageBytes.length} B',
+        );
+        // A4-sized page (long side 842 pt) with the full-resolution image
+        // stretched over it, so it opens at a normal size and prints sharply.
+        final scale =
+            841.89 /
+            (pixels.width > pixels.height ? pixels.width : pixels.height);
+        final size = Size(pixels.width * scale, pixels.height * scale);
         output.pageSettings.size = size;
         final page = output.pages.add();
         page.graphics.drawImage(
@@ -161,10 +171,7 @@ class PdfService {
     // `total: 0` as a "just show the label, no count" marker rather than
     // claiming a fake "0 of 1"/"1 of 1".
     onProgress?.call(0, 0, 'Preparing compression…');
-    final syncResults = await compute(_syncCompressIsolate, (
-      fileBytes,
-      mode,
-    ));
+    final syncResults = await compute(_syncCompressIsolate, (fileBytes, mode));
 
     final candidates = <_CompressionCandidate>[
       _CompressionCandidate(label: 'Clean save', bytes: syncResults[0]),
