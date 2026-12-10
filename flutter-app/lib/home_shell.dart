@@ -491,16 +491,6 @@ class _HomeScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const NativeToolAd(),
           const SizedBox(height: 18),
-          Text(
-            'START',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.8,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-          const SizedBox(height: 9),
           GridView.builder(
             itemCount: tools.length,
             shrinkWrap: true,
@@ -521,6 +511,12 @@ class _HomeScreen extends StatelessWidget {
           const SizedBox(height: 18),
           Center(
             child: TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: Theme.of(context).hintColor,
+              ),
               onPressed: () => launchUrl(
                 Uri.parse(
                   'https://tashyatech-wq.github.io/PDF-Tools/privacy-policy.html',
@@ -530,8 +526,9 @@ class _HomeScreen extends StatelessWidget {
               child: Text(
                 'Privacy Policy',
                 style: TextStyle(
-                  color: Theme.of(context).hintColor,
-                  decoration: TextDecoration.underline,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: Theme.of(context).hintColor.withValues(alpha: 0.75),
                 ),
               ),
             ),
