@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -61,6 +62,7 @@ class MainActivity : FlutterActivity() {
                     call.argument<String>("uri")?.let(Uri::parse)?.let(::persistUri) ?: false
                 )
                 "deleteUri" -> result.success(deleteUri(call.argument<String>("uri")))
+                "displayName" -> result.success(displayName(call.argument<String>("uri")))
                 else -> result.notImplemented()
             }
         }
@@ -131,6 +133,22 @@ class MainActivity : FlutterActivity() {
             true
         } catch (e: SecurityException) {
             false
+        }
+    }
+
+    /// The file name the provider actually stored (what the user typed in the
+    /// Save As dialog), or null. Some providers, e.g. Downloads on newer
+    /// Android, return an opaque document ID in the Uri, so the name can't be
+    /// read from the Uri's path.
+    private fun displayName(uriString: String?): String? {
+        val uri = uriString?.let(Uri::parse) ?: return null
+        return try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+        } catch (e: Exception) {
+            null
         }
     }
 

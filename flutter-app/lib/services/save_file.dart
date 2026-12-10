@@ -197,6 +197,22 @@ Future<Uri?> exportPdfToDevice(Uint8List bytes, String filename) async {
   );
 }
 
+/// Asks Android's content resolver for the name the file was really saved
+/// under. Works for providers whose Uri hides the name behind an opaque ID.
+Future<String?> _nativeDisplayName(Uri uri) async {
+  try {
+    final name = await _filesChannel.invokeMethod<String>('displayName', {
+      'uri': uri.toString(),
+    });
+    if (name == null || name.trim().isEmpty) return null;
+    return name.toLowerCase().endsWith('.pdf') ? name : '$name.pdf';
+  } on PlatformException {
+    return null;
+  } on MissingPluginException {
+    return null;
+  }
+}
+
 /// Best-effort filename the user actually chose in the Save As dialog.
 ///
 /// Local storage providers (Downloads, primary storage) expose it as the
@@ -219,9 +235,7 @@ String? _displayNameFromUri(Uri uri) {
 /// never an error the caller needs to react to.
 Future<bool> _deleteExportUri(String uri) async {
   try {
-    return await _filesChannel.invokeMethod<bool>('deleteUri', {
-          'uri': uri,
-        }) ??
+    return await _filesChannel.invokeMethod<bool>('deleteUri', {'uri': uri}) ??
         false;
   } on PlatformException {
     return false;
@@ -277,7 +291,7 @@ Future<SavedPdfFile> saveAndExport(Uint8List bytes, String filename) async {
   try {
     final uri = await exportPdfToDevice(bytes, filename);
     if (uri != null) {
-      chosenName = _displayNameFromUri(uri);
+      chosenName = await _nativeDisplayName(uri) ?? _displayNameFromUri(uri);
       exportUri = uri.toString();
       await _persistExportUri(uri);
     }
