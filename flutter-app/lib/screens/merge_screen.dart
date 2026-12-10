@@ -14,10 +14,33 @@ import '../widgets/result_cards.dart';
 import '../widgets/saved_files_picker.dart';
 
 class _PickedFile {
-  _PickedFile(this.name, this.size, this.bytes);
+  _PickedFile(this.name, this.size, this.bytes) : id = _nextId++;
+  static int _nextId = 0;
+
+  /// Stable identity so the reorderable list keeps the right row when files
+  /// share a name.
+  final int id;
   final String name;
   final int size;
   final Uint8List bytes;
+}
+
+/// Orders names the way people expect ("scan2" before "scan10"), ignoring case.
+int _naturalCompare(String a, String b) {
+  final re = RegExp(r'(\d+)|(\D+)');
+  final pa = re.allMatches(a.toLowerCase()).map((m) => m.group(0)!).toList();
+  final pb = re.allMatches(b.toLowerCase()).map((m) => m.group(0)!).toList();
+  for (var i = 0; i < pa.length && i < pb.length; i++) {
+    final x = pa[i];
+    final y = pb[i];
+    final nx = int.tryParse(x);
+    final ny = int.tryParse(y);
+    final c = (nx != null && ny != null)
+        ? nx.compareTo(ny)
+        : x.trim().compareTo(y.trim());
+    if (c != 0) return c;
+  }
+  return pa.length.compareTo(pb.length);
 }
 
 class MergeScreen extends StatefulWidget {
@@ -32,6 +55,7 @@ class _MergeScreenState extends State<MergeScreen> {
   bool _working = false;
   String? _error;
   String? _successMessage;
+  String? _notice;
 
   Future<void> _addFiles() async {
     // The file picker is a separate activity, so returning from it takes
@@ -57,10 +81,17 @@ class _MergeScreenState extends State<MergeScreen> {
       final bytes = await f.readAsBytes();
       loaded.add(_PickedFile(f.name, bytes.length, bytes));
     }
+    // The system picker returns files in its own order, which is not
+    // necessarily the order they were tapped in, so give each batch a
+    // predictable order instead. The user can still reorder below.
+    loaded.sort((a, b) => _naturalCompare(a.name, b.name));
     setState(() {
       _error = null;
       _successMessage = null;
       _files.addAll(loaded);
+      _notice =
+          'Added ${loaded.length} file${loaded.length == 1 ? '' : 's'}'
+          ' (${_files.length} in total), sorted by name.';
     });
   }
 
@@ -76,7 +107,20 @@ class _MergeScreenState extends State<MergeScreen> {
       _error = null;
       _successMessage = null;
       _files.addAll(loaded);
+      _notice =
+          'Added ${loaded.length} file${loaded.length == 1 ? '' : 's'}'
+          ' (${_files.length} in total).';
     });
+  }
+
+  void _reorder(int oldIndex, int newIndex) {
+    setState(() {
+      _files.insert(newIndex, _files.removeAt(oldIndex));
+    });
+  }
+
+  void _sortByName() {
+    setState(() => _files.sort((a, b) => _naturalCompare(a.name, b.name)));
   }
 
   void _move(int index, int delta) {
@@ -139,42 +183,84 @@ class _MergeScreenState extends State<MergeScreen> {
             label: const Text('Choose from Saved Files'),
           ),
           if (_files.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            ...List.generate(_files.length, (i) {
-              final f = _files[i];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.picture_as_pdf_outlined, size: 20),
-                  title: Text(
-                    f.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(formatBytes(f.size)),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_upward, size: 18),
-                        onPressed: i == 0 ? null : () => _move(i, -1),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.arrow_downward, size: 18),
-                        onPressed: i == _files.length - 1
-                            ? null
-                            : () => _move(i, 1),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () => setState(() => _files.removeAt(i)),
-                      ),
-                    ],
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _notice ?? '${_files.length} in merge order',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Theme.of(context).hintColor,
+                    ),
                   ),
                 ),
-              );
-            }),
+                TextButton.icon(
+                  onPressed: _files.length > 1 ? _sortByName : null,
+                  icon: const Icon(Icons.sort_by_alpha, size: 18),
+                  label: const Text('Sort A–Z'),
+                ),
+              ],
+            ),
+            Text(
+              'Merged top to bottom. Long-press and drag, or use the arrows, '
+              'to change the order.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: Theme.of(context).hintColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              onReorderItem: _reorder,
+              children: [
+                for (var i = 0; i < _files.length; i++)
+                  Card(
+                    key: ValueKey(_files[i].id),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      dense: true,
+                      leading: CircleAvatar(
+                        radius: 13,
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      title: Text(
+                        _files[i].name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(formatBytes(_files[i].size)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.arrow_upward, size: 18),
+                            onPressed: i == 0 ? null : () => _move(i, -1),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.arrow_downward, size: 18),
+                            onPressed: i == _files.length - 1
+                                ? null
+                                : () => _move(i, 1),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 18),
+                            onPressed: () => setState(() {
+                              _files.removeAt(i);
+                              _notice = null;
+                            }),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
           const SizedBox(height: 18),
           FilledButton(

@@ -15,8 +15,7 @@ Future<List<SavedPdfFile>?> pickFromSavedFiles(
   return showModalBottomSheet<List<SavedPdfFile>>(
     context: context,
     isScrollControlled: true,
-    builder: (context) =>
-        _SavedFilesPickerSheet(allowMultiple: allowMultiple),
+    builder: (context) => _SavedFilesPickerSheet(allowMultiple: allowMultiple),
   );
 }
 
@@ -26,8 +25,7 @@ class _SavedFilesPickerSheet extends StatefulWidget {
   final bool allowMultiple;
 
   @override
-  State<_SavedFilesPickerSheet> createState() =>
-      _SavedFilesPickerSheetState();
+  State<_SavedFilesPickerSheet> createState() => _SavedFilesPickerSheetState();
 }
 
 class _SavedFilesPickerSheetState extends State<_SavedFilesPickerSheet> {
@@ -93,12 +91,19 @@ class _SavedFilesPickerSheetState extends State<_SavedFilesPickerSheet> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide(
-                              color: Theme.of(
-                                context,
-                              ).dividerColor.withValues(alpha: 0.5),
+                              color: Theme.of(context).dividerColor
+                                  .withValues(alpha: 0.5),
                             ),
                           ),
-                          leading: const Icon(Icons.picture_as_pdf_rounded),
+                          leading: selected && widget.allowMultiple
+                              ? CircleAvatar(
+                                  radius: 13,
+                                  child: Text(
+                                    '${_selectedIds.toList().indexOf(file.id) + 1}',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                )
+                              : const Icon(Icons.picture_as_pdf_rounded),
                           title: Text(
                             file.name,
                             maxLines: 1,
@@ -145,11 +150,14 @@ class _SavedFilesPickerSheetState extends State<_SavedFilesPickerSheet> {
                         : () async {
                             final files = await _files;
                             if (!context.mounted) return;
-                            Navigator.of(context).pop(
-                              files
-                                  .where((f) => _selectedIds.contains(f.id))
-                                  .toList(),
-                            );
+                            // _selectedIds is insertion-ordered, so this
+                            // returns files in the order they were tapped,
+                            // not in the order of the list.
+                            final byId = {for (final f in files) f.id: f};
+                            Navigator.of(context).pop([
+                              for (final id in _selectedIds)
+                                if (byId[id] != null) byId[id]!,
+                            ]);
                           },
                     child: Text(
                       _selectedIds.isEmpty
