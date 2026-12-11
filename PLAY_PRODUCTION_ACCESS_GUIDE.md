@@ -130,3 +130,27 @@ Must be confirmed in Play Console:
   payment profile) accurate.
 - [ ] Review the Developer Content Policies once more (ads, permissions,
   misleading claims such as "no subscription" must be true).
+
+## 5. Standing playbook (apply to EVERY app, every closed test and production application)
+
+Source: https://www.testerscommunity.com/blog/google-play-production-access-rejected (third-party vendor blog, updated Sep 2026; not official Google policy, but the user has marked it as the tried-and-tested method to follow strictly).
+
+Why Google rejects ("more testing required"): form answers weak/vague; app never updated during the test (looks like feedback ignored); testers judged not to have really used the app (can happen even with 14 days of daily use).
+
+Three-step fix:
+1. **Releases during the 14-day closed test:** publish at least 3 new closed-testing releases, minor changes are fine, each with release notes describing what improved. Do this even if no issues were reported.
+2. **App quality:** professional UI/UX, no bugs or overflowing layouts. Check Play Console > Pre-launch report, fix what it lists, upload a new release. Keep total issues under 10.
+3. **Production access form (10 questions):** every answer at least 250-300 characters, specific and real.
+
+Form answer guidance:
+- Q1 Recruiting: how testers were found (friends/family, paid testing provider, online communities matching the target audience).
+- Q2 Ease of recruiting: short, honest.
+- Q3 Engagement: how testers used the app, bugs found, improvements suggested.
+- Q4 Feedback summary and how it was collected (direct conversations, Play Store feedback, screenshots, reviews, email).
+- Q5 Changes made because of the test: concrete (UI changes, new features, fixes), never just "minor bug fixes".
+- Q6 Why the app is ready for production: refined UI, stable, feedback addressed.
+- Q7 What was done differently this time: feedback built into the dev cycle, accessibility, usability.
+- Q8-Q10: app specific.
+- State how many builds were uploaded and what changed in each.
+
+Per-app checklist: [ ] 12+ testers opted in, 14 continuous days  [ ] 3+ new closed releases with real release notes  [ ] Pre-launch report reviewed, issues < 10  [ ] feedback log kept  [ ] every form answer 250+ chars with real specifics.
