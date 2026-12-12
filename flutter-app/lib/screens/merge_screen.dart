@@ -10,6 +10,7 @@ import '../services/interstitial_ad_service.dart';
 import '../services/save_file.dart';
 import '../widgets/busy_dialog.dart';
 import '../widgets/native_tool_ad.dart';
+import '../widgets/order_files_screen.dart';
 import '../widgets/result_cards.dart';
 import '../widgets/saved_files_picker.dart';
 
@@ -82,16 +83,50 @@ class _MergeScreenState extends State<MergeScreen> {
       loaded.add(_PickedFile(f.name, bytes.length, bytes));
     }
     // The system picker returns files in its own order, which is not
-    // necessarily the order they were tapped in, so give each batch a
-    // predictable order instead. The user can still reorder below.
-    loaded.sort((a, b) => _naturalCompare(a.name, b.name));
+    // necessarily the order they were tapped in, so let the user confirm the
+    // sequence. Numbers start pre-filled from the picker's order.
+    if (!mounted) return;
+    var ordered = loaded;
+    if (loaded.length > 1) {
+      final order = await showOrderFilesScreen(
+        context,
+        names: [for (final f in loaded) f.name],
+      );
+      if (order == null || !mounted) return;
+      ordered = [for (final i in order) loaded[i]];
+    }
     setState(() {
       _error = null;
       _successMessage = null;
-      _files.addAll(loaded);
+      _files.addAll(ordered);
       _notice =
-          'Added ${loaded.length} file${loaded.length == 1 ? '' : 's'}'
-          ' (${_files.length} in total), sorted by name.';
+          'Added ${ordered.length} file${ordered.length == 1 ? '' : 's'}'
+          ' (${_files.length} in total), in the order you set.';
+    });
+  }
+
+  /// Adds exactly one PDF, at the end of the list. Android's multi-select
+  /// picker does not report the order files were tapped in, so adding one at
+  /// a time is the only way to get a guaranteed sequence.
+  Future<void> _addOne() async {
+    AppOpenAdService.instance.suppressNextResume();
+    final PlatformFile? picked;
+    try {
+      picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+    } finally {
+      AppOpenAdService.instance.clearSuppression();
+    }
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _error = null;
+      _successMessage = null;
+      _files.add(_PickedFile(picked!.name, bytes.length, bytes));
+      _notice = 'Added "${picked.name}" at position ${_files.length}.';
     });
   }
 
@@ -181,8 +216,15 @@ class _MergeScreenState extends State<MergeScreen> {
           PickFileTile(
             icon: Icons.content_copy_rounded,
             label: 'Add PDFs',
-            sublabel: 'Select several PDFs at once',
+            sublabel: 'Select several PDFs, then set their order',
             onTap: _addFiles,
+          ),
+          const SizedBox(height: 8),
+          PickFileTile(
+            icon: Icons.format_list_numbered_rounded,
+            label: 'Add one by one',
+            sublabel: 'Keeps the exact order you pick them in',
+            onTap: _addOne,
           ),
           const SizedBox(height: 8),
           TextButton.icon(
@@ -201,9 +243,10 @@ class _MergeScreenState extends State<MergeScreen> {
                   'hold a file, then drag it, or use the arrows. Sort A–Z '
                   'orders them by name.\n'
                   '3. Tap Merge files, then name and save your PDF.\n\n'
-                  'Tip: files picked from your phone are sorted by name, so '
-                  'naming them 1, 2, 3 gives the order you want. Files chosen '
-                  'from Saved Files keep the order you tap them.',
+                  'Tip: after you pick several files, a Set the order screen '
+                  'opens. Tap the files 1, 2, 3 in the order you want. You '
+                  'can also use Add one by one, or Saved Files, which keeps '
+                  'the order you tap.',
             ),
           if (_files.isNotEmpty) ...[
             const SizedBox(height: 10),
