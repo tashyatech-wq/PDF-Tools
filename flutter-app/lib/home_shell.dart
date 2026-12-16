@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'screens/compress_screen.dart';
+import 'services/consent_service.dart';
 import 'screens/merge_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/saved_files_screen.dart';
@@ -142,37 +144,81 @@ class _HomeShellState extends State<HomeShell> {
     _selectedTool = null;
   });
 
+  bool get _atHome => _selectedTool == null && _tab == _ShellTab.home;
+
+  Future<void> _confirmExit() async {
+    final exit = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Exit PDF Tools?'),
+        content: const Text('Do you want to exit the app?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
+    );
+    if (exit == true) SystemNavigator.pop();
+  }
+
+  void _handleBack() {
+    if (_atHome) {
+      _confirmExit();
+    } else {
+      _goHome();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isSplash = _showSplash;
     final current = _selectedTool;
 
-    return ToolAccent(
-      color: _accent,
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: isSplash
-            ? const _SplashScreen()
-            : Column(
-                children: [
-                  _TopBar(
-                    tool: current,
-                    tab: _tab,
-                    accent: _accent,
-                    onBack: _goHome,
-                  ),
-                  Expanded(
-                    child: current == null
-                        ? _tab == _ShellTab.home
-                              ? _HomeScreen(tools: _tools, onToolTap: _openTool)
-                              : const SavedFilesScreen()
-                        : current.screen,
-                  ),
-                ],
-              ),
-        bottomNavigationBar: isSplash
-            ? null
-            : _BottomArea(currentTab: _tab, onHome: _goHome, onSaved: _goSaved),
+    return PopScope(
+      canPop: isSplash,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack();
+      },
+      child: ToolAccent(
+        color: _accent,
+        child: Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          body: isSplash
+              ? const _SplashScreen()
+              : Column(
+                  children: [
+                    _TopBar(
+                      tool: current,
+                      tab: _tab,
+                      accent: _accent,
+                      onBack: _goHome,
+                    ),
+                    Expanded(
+                      child: current == null
+                          ? _tab == _ShellTab.home
+                                ? _HomeScreen(
+                                    tools: _tools,
+                                    onToolTap: _openTool,
+                                  )
+                                : const SavedFilesScreen()
+                          : current.screen,
+                    ),
+                  ],
+                ),
+          bottomNavigationBar: isSplash
+              ? null
+              : _BottomArea(
+                  currentTab: _tab,
+                  onHome: _goHome,
+                  onSaved: _goSaved,
+                ),
+        ),
       ),
     );
   }
@@ -532,6 +578,29 @@ class _HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          FutureBuilder<bool>(
+            future: privacyOptionsRequired(),
+            builder: (context, snap) => snap.data == true
+                ? Center(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        foregroundColor: Theme.of(context).hintColor,
+                      ),
+                      onPressed: showPrivacyOptions,
+                      child: Text(
+                        'Privacy options',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: Theme.of(context).hintColor
+                              .withValues(alpha: 0.75),
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
