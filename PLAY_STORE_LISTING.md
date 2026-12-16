@@ -59,55 +59,51 @@ to ground this, not guessing:
 ## Short description (max 80 characters)
 
 ```
-Compress, unlock & organize PDFs offline. Free, no sign-up, no subscription.
+Compress PDF size, unlock PDF password, scan to PDF. Free offline PDF tools.
 ```
-(76 characters — deliberately covers different keywords than the title:
-compress/unlock/offline/free/no sign-up/no subscription, so title + short
-description together cover more unique search terms instead of repeating
-"merge/split/scan" twice.)
+(76 characters. Built from Play autocomplete data, Dec 2026 — see ASO_RESEARCH.md. The title already carries merge/split/scan, so this line adds compress, unlock, password, free, offline.)
 
 ## Full description (max 4000 characters)
 
-Updated after Testers Community feedback (ASO) and a Dec 2026 check of competing Play listings (PocketPDF, PDF Studio, PDF Plain and Simple, PDFonGo, Dox, TapScanner — they lead with "all-in-one", "offline", "no watermark", "document scanner"; we only use terms that are true of this app — no OCR/sign/edit claims): keyword-bearing phrases per
-feature, plain-language user benefits, and a short tips/FAQ block. Natural
-sentences only — no keyword stuffing (Play metadata policy).
+Rewritten Dec 2026 from live Play Store research (see ASO_RESEARCH.md): primary
+phrases appear in the first sentence and in each feature heading; claims only
+cover what the app really does (no OCR, no sign/edit, no image-to-PDF, and
+unlock needs the known password).
 
 ```
-PDF Tools is a free, all-in-one offline PDF toolkit for the PDF jobs you run into every day: document scanner, PDF merger, PDF splitter, PDF compressor and PDF password remover. No sign-up, no subscription, no watermark.
+PDF Tools is a free offline PDF toolkit to merge PDF files, split PDF pages, compress PDF size, unlock PDF passwords and scan documents to PDF — all on your phone. No sign-up, no subscription, no watermark.
 
-100% FREE. NO SIGN-UP. NO SUBSCRIPTION.
-No account, no premium paywall, no recurring billing. Install it and use every tool.
+MERGE PDF — COMBINE PDF FILES
+Merge PDF files into one document in the order you choose. Pick several PDFs at once or add them one by one, then reorder by dragging or with the arrows. Ideal for combining scanned pages, bills, reports or application documents into a single PDF.
 
-FEATURES
+SPLIT PDF — EXTRACT PDF PAGES
+Split a PDF by page range to extract only the pages you need, or export every page as its own file. Share just the part of a document that matters and keep the rest private.
 
-📷 DOCUMENT SCANNER — SCAN TO PDF
-Scan documents, receipts, notes, ID copies or whiteboards with your camera and save them as a clean PDF. Automatic edge detection crops each page for you. Great for homework, invoices and forms.
+COMPRESS PDF — REDUCE PDF FILE SIZE
+Compress a PDF to reduce its file size so it is easy to email, upload to a portal or send on WhatsApp. Choose a compression level, from everyday quality to the smallest file, and keep the original untouched.
 
-🔗 MERGE PDF — COMBINE PDF FILES
-Merge PDF files into one document, in the order you choose. Easily combine scanned pages, reports or bills into a single PDF for a project, application or email.
+UNLOCK PDF — REMOVE PDF PASSWORD
+Remove the password from a PDF you already have the password for, so you can open, print and share it freely. (PDF Tools cannot open a locked PDF without its password.)
 
-✂️ SPLIT PDF — EXTRACT PDF PAGES
-Split a PDF into separate files or extract only the pages you need. Organize a long document by pulling out the pages you want to share and keeping the rest.
-
-🗜️ COMPRESS PDF — REDUCE PDF FILE SIZE
-Compress a PDF to a smaller size so it's easy to email, upload to a portal or send on WhatsApp — while staying readable.
-
-🔓 UNLOCK PDF — REMOVE PDF PASSWORD
-Remove the password from a PDF you already have the password for, so you can open, print or share it freely.
+SCAN TO PDF — DOCUMENT SCANNER
+Scan documents, receipts, notes, ID copies and whiteboards with your camera and save them as a clean PDF. Automatic edge detection and auto-capture crop each page for you.
 
 WHY PEOPLE CHOOSE PDF TOOLS
-• Works offline — your files never leave your phone
-• Free PDF tools with no watermark and no sign-up
-• No subscription or in-app purchases
-• Simple, focused design: pick a tool, pick your file, done
-• Every result is kept in the Saved tab so you can find, share or reuse it later
+• Offline PDF tools: your files never leave your phone
+• Free to use, with no account, no subscription and no in-app purchases
+• No watermark on your PDFs
+• Simple and focused: pick a tool, pick your file, done
+• Every result is kept in the Saved tab to find, share or reuse later
 
 QUICK TIPS
-• To email a big PDF: Compress PDF first, then share it from the Saved tab.
-• To send only part of a document: Split PDF, then share the extracted pages.
-• To turn photos into one PDF: Scan to PDF, then Merge PDF if you have several files.
+• To email a large PDF: compress the PDF first, then share it from the Saved tab.
+• To send only part of a document: split the PDF and share the extracted pages.
+• To turn paper into one file: scan to PDF, then merge the PDFs if you scanned several.
 
-PDF Tools is supported by ads to stay free for everyone, with no subscription and no in-app purchases.
+FREQUENTLY ASKED QUESTIONS
+Is PDF Tools free? Yes. It is supported by ads and has no subscription.
+Does it work without internet? Yes. All PDF processing happens on your device.
+Are my files uploaded anywhere? No. Nothing is sent to a server to merge, split, compress, unlock or scan.
 
 Questions, ideas or feedback? Write to us at tashya.tech@gmail.com — we read every message.
 ```
