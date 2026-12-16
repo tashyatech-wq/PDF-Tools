@@ -10,6 +10,7 @@ import 'home_shell.dart';
 import 'services/ad_mob_config.dart';
 import 'services/ad_remote_config.dart';
 import 'services/app_open_ad_service.dart';
+import 'services/consent_service.dart';
 import 'services/interstitial_ad_service.dart';
 import 'theme.dart';
 import 'widgets/force_update_gate.dart';
@@ -38,6 +39,7 @@ Future<void> _initServices() async {
   }
   try {
     if (AdMobConfig.isSupportedPlatform) {
+      if (!await ConsentService.gather()) return;
       await MobileAds.instance.initialize();
       AppOpenAdService.instance.start();
       InterstitialAdService.instance.load();
