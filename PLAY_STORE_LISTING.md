@@ -68,26 +68,26 @@ description together cover more unique search terms instead of repeating
 
 ## Full description (max 4000 characters)
 
-Updated after Testers Community feedback (ASO): keyword-bearing phrases per
+Updated after Testers Community feedback (ASO) and a Dec 2026 check of competing Play listings (PocketPDF, PDF Studio, PDF Plain and Simple, PDFonGo, Dox, TapScanner — they lead with "all-in-one", "offline", "no watermark", "document scanner"; we only use terms that are true of this app — no OCR/sign/edit claims): keyword-bearing phrases per
 feature, plain-language user benefits, and a short tips/FAQ block. Natural
 sentences only — no keyword stuffing (Play metadata policy).
 
 ```
-PDF Tools is a free PDF editor toolkit for the PDF jobs you run into every day: PDF scanner, PDF merger, PDF splitter, PDF compressor and PDF password remover — all working offline, with no sign-up and no subscription.
+PDF Tools is a free, all-in-one offline PDF toolkit for the PDF jobs you run into every day: document scanner, PDF merger, PDF splitter, PDF compressor and PDF password remover. No sign-up, no subscription, no watermark.
 
 100% FREE. NO SIGN-UP. NO SUBSCRIPTION.
 No account, no premium paywall, no recurring billing. Install it and use every tool.
 
 FEATURES
 
-📷 PDF SCANNER — SCAN TO PDF
+📷 DOCUMENT SCANNER — SCAN TO PDF
 Scan documents, receipts, notes, ID copies or whiteboards with your camera and save them as a clean PDF. Automatic edge detection crops each page for you. Great for homework, invoices and forms.
 
 🔗 MERGE PDF — COMBINE PDF FILES
 Merge PDF files into one document, in the order you choose. Easily combine scanned pages, reports or bills into a single PDF for a project, application or email.
 
 ✂️ SPLIT PDF — EXTRACT PDF PAGES
-Split a PDF into separate files or extract only the pages you need. Remove the pages you don't want to share and keep the rest.
+Split a PDF into separate files or extract only the pages you need. Organize a long document by pulling out the pages you want to share and keeping the rest.
 
 🗜️ COMPRESS PDF — REDUCE PDF FILE SIZE
 Compress a PDF to a smaller size so it's easy to email, upload to a portal or send on WhatsApp — while staying readable.
